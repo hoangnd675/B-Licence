@@ -42,13 +42,41 @@ function buildCourse(index){
  // perimeter course boundary, red-white curbs and distant practice-yard scenery
  for(let x=-22;x<=22;x+=2){courseBlock(1.8,.14,.28,x%4===0?red:white,x,-.01,-58);courseBlock(1.8,.14,.28,x%4===0?white:red,x,-.01,34)}
  for(let z=-58;z<=34;z+=2){courseBlock(.28,.14,1.8,z%4===0?red:white,-22,-.01,z);courseBlock(.28,.14,1.8,z%4===0?white:red,22,-.01,z)}
- const points=[[-0,25],[0,16],[0,7],[0,-2],[0,-11],[0,-20],[0,-29],[0,-38],[0,-47]];
- if(index===3||index===5){points.splice(1,7,[-2,16],[-4,7],[-3,-2],[1,-11],[4,-20],[3,-29],[0,-38])}
- if(index===4){points.splice(3,2,[-7,-2],[-7,-11],[0,-20])}
- if(index===6||index===9){points.splice(4,3,[-1,-11],[-1,-20],[-1,-29])}
- for(let i=0;i<points.length-1;i++){const [x1,z1]=points[i],[x2,z2]=points[i+1],dx=x2-x1,dz=z2-z1,angle=Math.atan2(dx,-dz),len=Math.hypot(dx,dz)+1;courseBlock(9,.08,len,asphalt,(x1+x2)/2,0,(z1+z2)/2,angle);for(const side of [-1,1]){const sx=Math.cos(angle)*side*4.7,sz=Math.sin(angle)*side*4.7;courseBlock(.22,.16,len,side===1?red:white,(x1+x2)/2+sx,.06,(z1+z2)/2+sz,angle)}}
- // dashed lane center
- for(let z=20;z>-48;z-=5)courseBlock(.12,.025,2,yellow,0,.06,z);
+ const routes=[
+  [[0,29],[0,18],[0,5],[0,-8],[0,-22],[0,-38],[0,-52]], // start / stop
+  [[0,29],[0,17],[0,7],[0,-7],[0,-22],[0,-38],[0,-52]],
+  [[0,29],[0,17],[0,8],[0,-2],[0,-12],[0,-22],[0,-38],[0,-52]], // ramp
+  [[0,29],[-2,19],[-3,10],[3,1],[3,-8],[-3,-17],[-3,-28],[0,-40],[0,-52]], // Z
+  [[0,29],[0,17],[0,7],[-8,0],[-8,-12],[0,-20],[8,-12],[8,0],[0,7],[0,-8],[0,-24],[0,-52]], // intersection
+  [[0,29],[-2,19],[-4,9],[-4,-2],[0,-12],[4,-22],[4,-34],[0,-43],[0,-52]], // S
+  [[0,29],[0,18],[0,7],[0,-4],[7,-9],[13,-9],[13,-23],[7,-28],[0,-28],[0,-40],[0,-52]], // parking
+  [[0,29],[0,18],[0,7],[0,-7],[0,-20],[0,-34],[0,-52]], // railway
+  [[0,29],[0,18],[0,5],[0,-10],[0,-25],[0,-40],[0,-52]], // acceleration
+  [[0,29],[0,18],[0,7],[7,2],[13,2],[13,-14],[7,-20],[0,-20],[0,-37],[0,-52]], // parallel park
+  [[0,29],[0,18],[0,7],[0,-8],[0,-23],[0,-38],[0,-52]]
+ ];
+ const points=routes[index]||routes[0];
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.02,p[1])),false,'centripetal',.35);
+ const samples=curve.getPoints(180),half=4.6;
+ const verts=[],uv=[],indices=[];
+ const left=[],right=[];
+ for(let i=0;i<samples.length;i++){
+  const p=samples[i],t=curve.getTangent(i/(samples.length-1)),n=new THREE.Vector3(-t.z,0,t.x).normalize();
+  const l=p.clone().addScaledVector(n,half),r=p.clone().addScaledVector(n,-half);
+  left.push(l);right.push(r);
+  verts.push(l.x,.025,l.z,r.x,.025,r.z);uv.push(0,i/10,1,i/10);
+  if(i<samples.length-1){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}
+ }
+ const roadGeo=new THREE.BufferGeometry();roadGeo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));roadGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));roadGeo.setIndex(indices);roadGeo.computeVertexNormals();
+ const roadMesh=new THREE.Mesh(roadGeo,asphalt);roadMesh.receiveShadow=true;courseGroup.add(roadMesh);
+ function tubeAlong(arr,radius,mat){const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arr),180,radius,8,false),m=new THREE.Mesh(g,mat);m.position.y=.09;m.castShadow=true;courseGroup.add(m)}
+ tubeAlong(left,.12,white);tubeAlong(right,.12,red);
+ // Broken yellow center line follows the real course curvature.
+ for(let i=5;i<samples.length-5;i+=13){const p=samples[i],t=curve.getTangent(i/(samples.length-1));const dash=courseBlock(.13,.035,1.6,yellow,p.x,.1,p.z,Math.atan2(t.x,-t.z))}
+ // Starting and finish gates are placed on the route.
+ const startPoint=samples[8],finishPoint=samples[samples.length-9];
+ courseBlock(9,.12,.22,yellow,startPoint.x,.13,startPoint.z);
+ courseBlock(9,.12,.22,white,finishPoint.x,.13,finishPoint.z);
  // lesson-specific training elements
  if(index===0){for(let i=0;i<3;i++)makeCone(-2+i*2,-2);courseBlock(8,.05,.22,yellow,0,.08,18)}
  if(index===1){for(let i=0;i<7;i++)courseBlock(1.1,.035,3,white,-3+i, .07,3);courseBlock(9,.08,.18,yellow,0,.08,5)}
@@ -183,6 +211,6 @@ $('reset').onclick=reset;
 function penalty(message,points=5){score=Math.max(0,score-points);setHint('⚠ '+message+' · -'+points+' điểm')}
 $('submit').onclick=async()=>{if(finished)return;running=false;finished=true;const passed=score>=80;const payload={session_id:sessionId,vehicle_type:$('vehicle').value,score,passed,duration_seconds:Math.round(elapsed),mistakes:[]};let message=`Kết quả: ${score}/100 · ${passed?'ĐẠT':'CHƯA ĐẠT'}\nThời gian: ${Math.round(elapsed)} giây`;if(db){try{const {error}=await db.from('exam_attempts').insert(payload);if(error)throw error;const {data}=await db.from('practice_progress').select('attempts,best_score').eq('session_id',sessionId).eq('vehicle_type',payload.vehicle_type).eq('lesson_number',lesson+1).maybeSingle();const {error:upsertError}=await db.from('practice_progress').upsert({session_id:sessionId,vehicle_type:payload.vehicle_type,lesson_number:lesson+1,best_score:Math.max(score,data?.best_score||0),attempts:(data?.attempts||0)+1,updated_at:new Date().toISOString()},{onConflict:'session_id,vehicle_type,lesson_number'});if(upsertError)throw upsertError;message+='\nĐã lưu kết quả lên Supabase.'}catch(e){message+='\nLỗi lưu cloud: '+e.message}}else message+='\nChưa cấu hình Supabase.';$('result').textContent=message;setHint(passed?'✓ Hoàn thành tốt!':'Chưa đạt 80 điểm. Hãy luyện tập thêm.')};
 function updateCamera(){if(cameraMode==='top'){camera.position.set(car.position.x,42,car.position.z+3);camera.lookAt(car.position.x,0,car.position.z-2);camera.fov=48}else if(cameraMode==='cockpit'){camera.position.set(car.position.x,2.25,car.position.z+.12);camera.lookAt(car.position.x,1.8,car.position.z-14);camera.fov=72}else{const offset=new THREE.Vector3(0,5.3,10).applyAxisAngle(new THREE.Vector3(0,1,0),car.rotation.y);camera.position.copy(car.position).add(offset);camera.lookAt(car.position.x,1,car.position.z-3);camera.fov=58}camera.updateProjectionMatrix()}
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;if(running){elapsed+=dt;const manual=$('vehicle').value==='mt';const gear=$('gear').value;const powered=gear!=='N'&&(!manual||clutch||speed>.6);if(gas&&powered)speed=Math.min(speed+dt*(manual?4.8:6.5),65);else speed=Math.max(0,speed-dt*(brake?22:2.5));if(brake&&speed<.5)speed=0;const dir=gear==='R'?-1:1;car.rotation.y+=steer*dt*(speed/26)*.8*dir;car.position.x+=Math.sin(car.rotation.y)*speed/3.6*dt*dir;car.position.z-=Math.cos(car.rotation.y)*speed/3.6*dt*dir;rpm=Math.round(800+speed*52+(gas?350:0));if(Math.abs(car.position.x)>7.5||car.position.z<-55||car.position.z>31){penalty('Ra khỏi phần đường bài thi',5);car.position.x=THREE.MathUtils.clamp(car.position.x,-7,7);car.position.z=THREE.MathUtils.clamp(car.position.z,-54,30)}if(car.position.z<-47&&!finished){setHint('Đã đến cuối bài '+(lesson+1)+'. Kiểm tra vị trí xe rồi nhấn Nộp bài.');}}$('speedHud').innerHTML=Math.round(speed)+' <small>KM/H</small>';$('rpmHud').textContent=rpm+' RPM';$('speedOverlay').textContent=Math.round(speed);$('rpmOverlay').textContent=rpm+' RPM';$('timerHud').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0');$('scoreHud').textContent=score;$('progress').style.width=((lesson+1)/11*100)+'%';updateCamera();renderer.render(scene,camera)}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;if(running){elapsed+=dt;const manual=$('vehicle').value==='mt';const gear=$('gear').value;const powered=gear!=='N'&&(!manual||clutch||speed>.6);if(gas&&powered)speed=Math.min(speed+dt*(manual?4.8:6.5),65);else speed=Math.max(0,speed-dt*(brake?22:2.5));if(brake&&speed<.5)speed=0;const dir=gear==='R'?-1:1;car.rotation.y+=steer*dt*(speed/26)*.8*dir;car.position.x+=Math.sin(car.rotation.y)*speed/3.6*dt*dir;car.position.z-=Math.cos(car.rotation.y)*speed/3.6*dt*dir;rpm=Math.round(800+speed*52+(gas?350:0));if(Math.abs(car.position.x)>19||car.position.z<-55||car.position.z>32){penalty('Ra khỏi khu vực sa hình',5);car.position.x=THREE.MathUtils.clamp(car.position.x,-18,18);car.position.z=THREE.MathUtils.clamp(car.position.z,-54,31)}if(car.position.z<-47&&!finished){setHint('Đã đến cuối bài '+(lesson+1)+'. Kiểm tra vị trí xe rồi nhấn Nộp bài.');}}$('speedHud').innerHTML=Math.round(speed)+' <small>KM/H</small>';$('rpmHud').textContent=rpm+' RPM';$('speedOverlay').textContent=Math.round(speed);$('rpmOverlay').textContent=rpm+' RPM';$('timerHud').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0');$('scoreHud').textContent=score;$('progress').style.width=((lesson+1)/11*100)+'%';updateCamera();renderer.render(scene,camera)}
 requestAnimationFrame(animate);
 if(db){db.from('exam_attempts').select('id',{count:'exact',head:true}).then(({error})=>{$('connection').textContent=error?'● DB LỖI':'● SUPABASE ONLINE';$('connection').style.color=error?'#ff7184':'#37d69a'})}else $('connection').textContent='● CHƯA CẤU HÌNH DB';
