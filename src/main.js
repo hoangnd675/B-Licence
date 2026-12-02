@@ -66,10 +66,72 @@ function buildCourse(index){
  for(let i=0;i<16;i++){const x=(i%2?1:-1)*(13+(i%4)),z=24-Math.floor(i/2)*10;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.17,1.4,7),material(0x795331));trunk.position.set(x,.7,z);courseGroup.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(.9,8,7),material(0x36884a));crown.position.set(x,1.8,z);courseGroup.add(crown)}
 }
 buildCourse(0);
-// Car model
+// Toyota Vios-inspired white sedan model with exterior details and a basic cockpit.
 const car=new THREE.Group();scene.add(car);car.position.set(0,.15,25);
-block(2.05,.68,4.1,white,0,.78,0,car);block(1.65,.7,1.85,white,0,1.43,-.25,car);block(1.52,.5,1.45,glass,0,1.5,-.28,car);
-for(const x of [-1.08,1.08])for(const z of [-1.3,1.3]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.22,16),black);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.38,z);car.add(wheel)}
+const paint=new THREE.MeshPhysicalMaterial({color:0xf5f6f4,metalness:.32,roughness:.26,clearcoat:.85,clearcoatRoughness:.18});
+const trim=new THREE.MeshStandardMaterial({color:0x111820,metalness:.55,roughness:.32});
+const chrome=new THREE.MeshStandardMaterial({color:0xc5d0d5,metalness:.88,roughness:.2});
+const windowGlass=new THREE.MeshPhysicalMaterial({color:0x203d50,metalness:.28,roughness:.12,transparent:true,opacity:.76,clearcoat:1});
+const lamp=new THREE.MeshStandardMaterial({color:0xf7fff4,emissive:0x9db9c5,emissiveIntensity:.35,metalness:.2,roughness:.12});
+const tailLamp=new THREE.MeshStandardMaterial({color:0x9e1725,emissive:0x5d0711,emissiveIntensity:.5,roughness:.3});
+const rubber=new THREE.MeshStandardMaterial({color:0x111316,roughness:.94});
+const rimMat=new THREE.MeshStandardMaterial({color:0xaeb9c1,metalness:.9,roughness:.24});
+function carMesh(geo,mat,x,y,z,rx=0,ry=0,rz=0,parent=car){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function carBox(w,h,d,mat,x,y,z,rx=0,ry=0,rz=0){return carMesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z,rx,ry,rz)}
+// Lower chassis, sculpted main body, hood and rear deck.
+carBox(2.02,.55,4.35,paint,0,.73,0);
+carBox(1.98,.36,1.18,paint,0,.94,-1.48,-.06);
+carBox(1.98,.34,1.03,paint,0,.91,1.62,.04);
+carBox(1.88,.13,2.18,trim,0,.48,0);
+carBox(1.7,.58,1.95,paint,0,1.22,-.22);
+carBox(1.55,.48,1.56,windowGlass,0,1.52,-.28,-.24);
+carBox(1.56,.43,1.12,windowGlass,0,1.49,.98,.28);
+carBox(.08,.52,1.82,paint,-.84,1.25,-.22,0,0,-.05);
+carBox(.08,.52,1.82,paint,.84,1.25,-.22,0,0,.05);
+// Window pillars and roof highlight.
+for(const x of [-.81,.81]){carBox(.09,.66,.12,paint,x,1.45,-1.02,.1);carBox(.09,.66,.12,paint,x,1.45,.67,-.1)}
+carBox(1.62,.12,1.72,paint,0,1.82,-.18);
+// Front fascia, grille, bumper, chrome strip and rear diffuser.
+carBox(1.35,.24,.08,trim,0,.66,-2.19);
+carBox(1.0,.09,.035,chrome,0,.73,-2.24);
+carBox(.55,.12,.045,trim,0,.63,-2.245);
+carBox(1.7,.12,.12,paint,0,.53,-2.12);
+carBox(1.38,.1,.08,trim,0,.48,2.17);
+carBox(1.4,.08,.05,chrome,0,.56,2.2);
+// Headlamps and tail lamps, mirrors, door handles and side sills.
+for(const side of [-1,1]){
+ carBox(.48,.18,.12,lamp,side*.69,.94,-2.12,-.15,0,side*.12);
+ carBox(.38,.16,.1,tailLamp,side*.73,.89,2.12,0,0,side*.12);
+ carBox(.2,.16,.32,paint,side*1.03,1.35,-1.05,0,0,side*.12);
+ carBox(.11,.12,.12,trim,side*1.12,1.34,-1.04);
+ carBox(.055,.075,.25,chrome,side*1.015,1.1,-.12);
+ carBox(.12,.1,3.0,trim,side*.99,.49,0);
+ carBox(.1,.045,.4,chrome,side*1.01,.72,-.7);
+ carBox(.1,.045,.4,chrome,side*1.01,.72,.75);
+}
+// Four detailed wheels with metallic multi-spoke hubs.
+for(const x of [-1.02,1.02])for(const z of [-1.38,1.38]){
+ const wheel=new THREE.Group();wheel.position.set(x,.43,z);car.add(wheel);
+ const tire=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.22,32),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;wheel.add(tire);
+ const rim=new THREE.Mesh(new THREE.CylinderGeometry(.245,.245,.235,24),rimMat);rim.rotation.z=Math.PI/2;wheel.add(rim);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.25,16),trim);hub.rotation.z=Math.PI/2;wheel.add(hub);
+ for(let k=0;k<5;k++){const spoke=new THREE.Mesh(new THREE.BoxGeometry(.045,.34,.045),chrome);spoke.position.y=.0;spoke.rotation.x=k*Math.PI/5;spoke.rotation.z=Math.PI/2;wheel.add(spoke)}
+}
+// Basic cabin visible through glass: seats, dashboard, steering wheel and headrests.
+const cabin=new THREE.Group();car.add(cabin);
+const seatMat=new THREE.MeshStandardMaterial({color:0x242b31,roughness:.88});
+for(const x of [-.48,.48]){
+ carMesh(new THREE.BoxGeometry(.48,.48,.52),seatMat,x,1.15,-.12,0,0,0,cabin);
+ carMesh(new THREE.BoxGeometry(.45,.56,.16),seatMat,x,1.48,.12,-.12,0,0,cabin);
+ carMesh(new THREE.BoxGeometry(.12,.2,.12),seatMat,x,1.78,.16,0,0,0,cabin);
+}
+carMesh(new THREE.BoxGeometry(1.5,.16,.28),trim,0,1.12,-1.05,0,0,0,cabin);
+carMesh(new THREE.BoxGeometry(1.5,.12,.16),trim,0,1.32,-1.13,0,0,0,cabin);
+// Dashboard steering wheel (three spokes) visible from the exterior/cockpit camera.
+const dashWheel=new THREE.Group();dashWheel.position.set(-.48,1.48,-.88);dashWheel.rotation.x=.22;cabin.add(dashWheel);
+const wheelRing=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,10,32),trim);dashWheel.add(wheelRing);
+const wheelHub=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.08,16),chrome);wheelHub.rotation.x=Math.PI/2;dashWheel.add(wheelHub);
+for(let i=0;i<3;i++){const a=i*Math.PI*2/3-Math.PI/2;const spoke=new THREE.Mesh(new THREE.BoxGeometry(.045,.22,.055),chrome);spoke.position.set(Math.sin(a)*.12,Math.cos(a)*.12,0);spoke.rotation.z=-a;dashWheel.add(spoke)}
 function resize(){const r=$('world').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(r.height,1);camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe($('world')); resize();
 
