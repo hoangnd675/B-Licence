@@ -1,1 +1,34 @@
-:root{font-family:Inter,system-ui,-apple-system,sans-serif;color:#edf6ff;background:#07111e;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,select{font:inherit;color:inherit}button{background:#172b40;border:1px solid #30465d;border-radius:10px;padding:10px;cursor:pointer}button:hover{border-color:#42d9ee}button.active,button.primary{background:#087f91;border-color:#42d9ee}header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#0c1928;border-bottom:1px solid #26394c}.brand{display:flex;align-items:center;gap:10px}.brand small{display:block;color:#91a8bd;font-size:10px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#42d9ee,#12678d);display:grid;place-items:center;font-weight:900;font-size:23px}.status{display:flex;gap:18px;align-items:center;font-size:12px;color:#a8c1d4}.status b{color:#42d9ee}.status small{font-size:9px}main{height:calc(100dvh - 64px);display:grid;grid-template-columns:230px minmax(0,1fr) 250px;gap:10px;padding:10px}.panel{background:#101e2e;border:1px solid #293d52;border-radius:14px;padding:12px;overflow:auto}.panel h2{font-size:12px;letter-spacing:1px;color:#42d9ee;margin:4px 0 12px}.lesson{width:100%;display:flex;gap:9px;text-align:left;margin:4px 0;padding:9px}.lesson.selected{background:#103849;border-color:#42d9ee}.lesson .n{background:#294056;border-radius:7px;padding:6px 9px}.lesson small{display:block;color:#93a9bb;font-size:10px;margin-top:3px}.sim{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid #30445a;border-radius:14px;background:#9bc9d6}.sim canvas{width:100%;height:100%;display:block}.camera{position:absolute;top:12px;right:12px;display:flex;gap:5px;flex-direction:column}.camera button{background:#081421dc;font-size:11px}.hint{position:absolute;top:12px;left:12px;max-width:65%;padding:10px 13px;border-radius:10px;background:#081421dc;font-size:12px}.drive-controls{position:absolute;bottom:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:end}.steering,.pedals{display:flex;gap:8px}.steering button{width:54px;height:54px;border-radius:50%;font-size:20px}.pedals button{width:65px;height:70px;font-weight:800}.pedals #brake{background:#853b4d}.pedals #gas{background:#08745f}.settings label{display:block;font-size:11px;color:#9fb5c8;margin-bottom:10px}.settings select{display:block;width:100%;margin-top:5px;padding:10px;background:#0a1725;border:1px solid #30465d;border-radius:9px}.settings h2:not(:first-child){margin-top:18px}.settings p{font-size:12px;color:#a9bacb;line-height:1.5}.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.actions #submit{grid-column:span 2}.progress{height:6px;background:#293c50;border-radius:9px;margin:12px 0}.progress i{display:block;height:100%;width:0;background:#37d69a}.settings pre{white-space:pre-wrap;color:#a9bacb;font:11px/1.5 inherit}.disclaimer{display:block;color:#788da1;font-size:10px;line-height:1.5;margin-top:15px}@media(max-width:850px){header{height:54px;padding:0 10px}.status{gap:8px;font-size:10px}main{height:calc(100dvh - 54px);grid-template-columns:1fr;padding:6px}.lessons,.settings{display:none}.sim{min-height:0}.hint{top:auto;bottom:92px;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}.camera{top:8px;right:8px}.camera button{padding:8px;font-size:10px}.drive-controls{bottom:10px}.steering button{width:48px;height:48px}.pedals button{width:56px;height:62px}}
+[object Object]
+/* Mobile portrait and landscape driving layout */
+.sim{touch-action:none}
+.drive-controls{pointer-events:none;align-items:end}
+.drive-controls>*{pointer-events:auto}
+.wheel-control{display:flex;flex-direction:column;align-items:center;gap:4px;touch-action:none;user-select:none}
+.control-label{font-size:9px;letter-spacing:1.5px;font-weight:800;color:#eaf8ff;text-shadow:0 1px 4px #000}
+.steering-wheel{width:clamp(100px,19vw,154px);height:clamp(100px,19vw,154px);border:clamp(9px,1.5vw,13px) solid #18232d;border-radius:50%;background:radial-gradient(circle at 50% 50%,#40515d 0 19%,#18232d 20% 29%,transparent 30%),conic-gradient(from 0deg,#637481,#1a2834 18%,#82919b 25%,#1a2834 42%,#637481 50%,#1a2834 68%,#82919b 75%,#1a2834 92%,#637481);box-shadow:0 5px 14px #0009,inset 0 0 0 3px #9baab5;position:relative;display:grid;place-items:center;touch-action:none;transform:rotate(0deg);transition:box-shadow .12s}
+.steering-wheel:before,.steering-wheel:after{content:"";position:absolute;background:linear-gradient(90deg,#263541,#8b9aa3,#263541);border-radius:8px}
+.steering-wheel:before{width:13%;height:48%;top:50%;left:50%;transform:translate(-50%,-50%)}
+.steering-wheel:after{height:12%;width:54%;top:50%;left:50%;transform:translate(-50%,-50%)}
+.wheel-hub{z-index:1;width:27%;height:27%;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#263d4d,#0b1722);border:2px solid #8a9ba7;color:#42d9ee;font-weight:900;font-size:clamp(12px,2vw,18px)}
+.wheel-grip{position:absolute;inset:-7px;border-radius:50%;border:2px solid #b7c5ce55}
+.wheel-spoke{position:absolute;top:8%;left:50%;height:18%;width:7%;background:#273845;transform:translateX(-50%);border-radius:4px}
+.steering-wheel:focus-visible{outline:3px solid #42d9ee;outline-offset:5px}
+@media(max-width:850px) and (orientation:portrait){
+ header{height:52px}.brand small{font-size:8px}.logo{width:32px;height:32px}.status{gap:6px}.status b:nth-last-child(2){display:none}
+ main{height:calc(100dvh - 52px);padding:5px;gap:5px}.sim{border-radius:10px}
+ .camera{top:8px;right:7px}.camera button{padding:7px 9px}
+ .hint{top:9px;bottom:auto;left:8px;transform:none;max-width:calc(100% - 130px);font-size:10px;white-space:normal}
+ .drive-controls{bottom:max(12px,env(safe-area-inset-bottom));left:10px;right:10px;align-items:end}
+ .steering-wheel{width:clamp(105px,31vw,142px);height:clamp(105px,31vw,142px)}
+ .pedals{gap:7px}.pedals button{width:58px;height:68px;font-size:10px}
+}
+@media(max-width:950px) and (orientation:landscape){
+ header{height:42px;padding:0 10px}.brand small{display:none}.logo{width:28px;height:28px;font-size:18px}.status{gap:12px;font-size:10px}
+ main{height:calc(100dvh - 42px);padding:5px;gap:5px;grid-template-columns:minmax(0,1fr) 205px}
+ .lessons{display:none}.settings{display:block;padding:8px}.settings h2{font-size:10px;margin:2px 0 7px}.settings label{margin-bottom:5px}.settings select{padding:6px}.settings p,.disclaimer{display:none}.settings h2:not(:first-child){margin-top:8px}
+ .sim{min-height:0}.camera{top:6px;right:6px;flex-direction:row}.camera button{padding:6px;font-size:9px}
+ .hint{top:7px;left:7px;max-width:55%;font-size:10px;padding:7px}
+ .drive-controls{bottom:7px;left:9px;right:9px}.steering-wheel{width:88px;height:88px;border-width:8px}.control-label{font-size:8px}
+ .pedals button{width:55px;height:57px;font-size:9px}.actions{gap:4px}.actions button{padding:7px;font-size:10px}
+}
+@media(min-width:851px){.drive-controls{display:none}}
