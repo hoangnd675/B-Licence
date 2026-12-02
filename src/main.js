@@ -73,8 +73,9 @@ for(const x of [-1.08,1.08])for(const z of [-1.3,1.3]){const wheel=new THREE.Mes
 function resize(){const r=$('world').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(r.height,1);camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe($('world')); resize();
 
-function drawLessons(){ $('lessonList').innerHTML=lessons.map((l,i)=>`<button class="lesson ${i===lesson?'selected':''}" data-lesson="${i}"><span class="n">${i+1}</span><span><b>Bài ${i+1}</b><small>${l[0]}</small></span></button>`).join('');document.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>{lesson=Number(b.dataset.lesson);reset();drawLessons()});$('lessonTitle').textContent=`Bài ${lesson+1} · ${lessons[lesson][0]}`;$('lessonDescription').textContent=lessons[lesson][1]}
+function drawLessons(){ $('lessonSelect').innerHTML=lessons.map((l,i)=>`<option value="${i}">Bài ${i+1} · ${l[0]}</option>`).join('');$('lessonSelect').value=String(lesson);$('lessonList').innerHTML=lessons.map((l,i)=>`<button class="lesson ${i===lesson?'selected':''}" data-lesson="${i}"><span class="n">${i+1}</span><span><b>Bài ${i+1}</b><small>${l[0]}</small></span></button>`).join('');document.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>{lesson=Number(b.dataset.lesson);reset();drawLessons()});$('lessonTitle').textContent=`Bài ${lesson+1} · ${lessons[lesson][0]}`;$('lessonDescription').textContent=lessons[lesson][1]}
 drawLessons();
+$('lessonSelect').onchange=()=>{lesson=Number($('lessonSelect').value);reset();drawLessons()};
 function setHint(t){$('hint').textContent=t}
 function setGear(v){$('gear').value=v}
 $('vehicle').onchange=()=>{$('clutchBox').hidden=$('vehicle').value!=='mt';setGear($('vehicle').value==='mt'?'1':'D')};
