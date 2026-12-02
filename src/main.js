@@ -61,6 +61,24 @@ function buildCourse(index){
  if(index===8){for(let i=0;i<8;i++)courseBlock(1.1,.04,.18,yellow,-4+i*1.15,.1,-24);for(let i=0;i<4;i++)makeCone(-3+i*2,-38)}
  if(index===9){courseBlock(12,.08,8,white,11,.08,-17);courseBlock(11,.06,7,grass,11,.12,-17);for(let z=-20;z<=-14;z+=1.5)courseBlock(.12,.1,7,yellow,5,.15,z)}
  if(index===10){courseBlock(9,.08,.25,yellow,0,.1,-45);for(let i=0;i<6;i++)courseBlock(1,.05,.2,white,-3+i*1.2,.12,-49)}
+ // Traffic signs, lamp posts and marked training-yard furniture.
+ function roadSign(x,z,label,color=0x1d5c39){
+  const pole=courseBlock(.12,2.6,.12,black,x,1.3,z);
+  const board=courseBlock(1.15,.82,.12,white,x,2.45,z);
+  const face=courseBlock(1.02,.68,.035,material(color),x,2.45,z-.08);
+  // Simple high-contrast sign symbol built from geometric strokes.
+  courseBlock(.08,.48,.025,white,x,2.45,z-.11);
+  courseBlock(.48,.08,.025,white,x,2.45,z-.11);
+ }
+ roadSign(-9,12,'P');roadSign(9,-2,'!');
+ roadSign(-9,-24,'S');roadSign(9,-40,'STOP',0x9e2525);
+ for(let z=22;z>-48;z-=8){
+  courseBlock(.12,3.4,.12,black,-10,1.7,z);
+  const lampHead=courseBlock(.55,.12,.22,white,-10,3.38,z-.16);
+ }
+ // Dashed pedestrian crossing and stop lines for road-reading practice.
+ for(let i=0;i<9;i++)courseBlock(.72,.035,2.2,white,-3.2+i*.8,.09,9);
+ courseBlock(9,.08,.22,white,0,.1,10);
  // cones at course edges and green verge details
  for(let z=27;z>=-50;z-=12){makeCone(-6.2,z);makeCone(6.2,z)}
  for(let i=0;i<16;i++){const x=(i%2?1:-1)*(13+(i%4)),z=24-Math.floor(i/2)*10;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.17,1.4,7),material(0x795331));trunk.position.set(x,.7,z);courseGroup.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(.9,8,7),material(0x36884a));crown.position.set(x,1.8,z);courseGroup.add(crown)}
