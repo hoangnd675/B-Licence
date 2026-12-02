@@ -59,10 +59,18 @@ function setGear(v){$('gear').value=v}
 $('vehicle').onchange=()=>{$('clutchBox').hidden=$('vehicle').value!=='mt';setGear($('vehicle').value==='mt'?'1':'D')};
 document.querySelectorAll('[data-camera]').forEach(b=>b.onclick=()=>{cameraMode=b.dataset.camera;document.querySelectorAll('[data-camera]').forEach(x=>x.classList.toggle('active',x===b))});
 function hold(id,fn,on){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();fn(on)});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>fn(false)))}
-hold('gas',v=>gas=v,true);hold('brake',v=>brake=v,true);hold('left',v=>steer=v?-1:0,true);hold('right',v=>steer=v?1:0,true);hold('clutch',v=>clutch=v,true);
-window.addEventListener('keydown',e=>{if(['ArrowUp','w','W'].includes(e.key))gas=true;if(['ArrowDown','s','S',' '].includes(e.key))brake=true;if(['ArrowLeft','a','A'].includes(e.key))steer=-1;if(['ArrowRight','d','D'].includes(e.key))steer=1});
-window.addEventListener('keyup',e=>{if(['ArrowUp','w','W'].includes(e.key))gas=false;if(['ArrowDown','s','S',' '].includes(e.key))brake=false;if(['ArrowLeft','a','A','ArrowRight','d','D'].includes(e.key))steer=0});
-function reset(){running=false;finished=false;score=100;speed=0;rpm=800;elapsed=0;gas=brake=false;steer=0;car.position.set(0,.15,25);car.rotation.set(0,0,0);$('scoreHud').textContent=100;$('progress').style.width='0%';setHint('Bài '+(lesson+1)+': '+lessons[lesson][1])}
+hold('gas',v=>gas=v,true);hold('brake',v=>brake=v,true);hold('clutch',v=>clutch=v,true);
+const wheel=$('steeringWheel');let wheelPointer=null,wheelStartX=0,wheelStartAngle=0,wheelAngle=0;
+function setWheelAngle(value){wheelAngle=THREE.MathUtils.clamp(value,-150,150);steer=wheelAngle/150;wheel.style.transform=`rotate(${wheelAngle}deg)`;wheel.setAttribute('aria-valuenow',String(Math.round(steer*100)))}
+wheel.addEventListener('pointerdown',e=>{e.preventDefault();wheelPointer=e.pointerId;wheelStartX=e.clientX;wheelStartAngle=wheelAngle;wheel.setPointerCapture(e.pointerId)});
+wheel.addEventListener('pointermove',e=>{if(wheelPointer!==e.pointerId)return;e.preventDefault();setWheelAngle(wheelStartAngle+(e.clientX-wheelStartX)*1.8)});
+function releaseWheel(e){if(wheelPointer!==e.pointerId)return;wheelPointer=null;setWheelAngle(0)}
+wheel.addEventListener('pointerup',releaseWheel);wheel.addEventListener('pointercancel',releaseWheel);
+wheel.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();setWheelAngle(wheelAngle-18)}if(e.key==='ArrowRight'){e.preventDefault();setWheelAngle(wheelAngle+18)}if(e.key==='Home'){e.preventDefault();setWheelAngle(0)}});
+
+window.addEventListener('keydown',e=>{if(['ArrowUp','w','W'].includes(e.key))gas=true;if(['ArrowDown','s','S',' '].includes(e.key))brake=true;if(['ArrowLeft','a','A'].includes(e.key)){steer=-1;setWheelAngle(-150)}if(['ArrowRight','d','D'].includes(e.key)){steer=1;setWheelAngle(150)}});
+window.addEventListener('keyup',e=>{if(['ArrowUp','w','W'].includes(e.key))gas=false;if(['ArrowDown','s','S',' '].includes(e.key))brake=false;if(['ArrowLeft','a','A','ArrowRight','d','D'].includes(e.key)){steer=0;setWheelAngle(0)}});
+function reset(){running=false;finished=false;score=100;speed=0;rpm=800;elapsed=0;gas=brake=false;steer=0;setWheelAngle(0);car.position.set(0,.15,25);car.rotation.set(0,0,0);$('scoreHud').textContent=100;$('progress').style.width='0%';setHint('Bài '+(lesson+1)+': '+lessons[lesson][1])}
 $('start').onclick=()=>{running=true;finished=false;last=performance.now();setHint('Đang luyện tập · Dùng phím mũi tên hoặc nút GA / PHANH')};
 $('reset').onclick=reset;
 function penalty(message,points=5){score=Math.max(0,score-points);setHint('⚠ '+message+' · -'+points+' điểm')}
