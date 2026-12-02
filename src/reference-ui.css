@@ -16,3 +16,29 @@ main{height:100dvh;padding:0;gap:0;grid-template-columns:220px minmax(0,1fr) 260
 #settingsPanel label{display:block;margin:8px 0;color:#dce8f3;font-size:12px}
 #settingsPanel select{width:100%;margin-top:5px}
 @media(min-width:851px){#lessonSelect{display:none}}
+
+/* iPhone portrait: protect the forward driving sightline and compact the HUD */
+.steering-wheel{border-color:#b9c4ca;background:radial-gradient(circle at 50% 50%,#17232d 0 19%,#9caab3 20% 22%,#263744 23% 29%,transparent 30%),conic-gradient(from 0deg,#e1e8ec,#53636e 12%,#17232d 25%,#aab6bd 37%,#263744 50%,#e1e8ec 62%,#4a5b67 75%,#17232d 88%,#e1e8ec);box-shadow:0 6px 16px #000a,inset 0 0 0 3px #dce4e8,inset 0 0 0 7px #344754}
+.steering-wheel:before{width:9%;height:58%;background:linear-gradient(90deg,#293b47,#d2dbe0 45%,#5c6b75)}
+.steering-wheel:after{height:9%;width:60%;background:linear-gradient(#263944,#d0d9de 48%,#52616b)}
+.steering-wheel .wheel-spoke{top:49%;left:50%;height:48%;width:8%;transform:translate(-50%,-50%) rotate(120deg);transform-origin:50% 50%;background:linear-gradient(90deg,#263944,#d4dce0 48%,#53636e);border-radius:8px}
+.steering-wheel .wheel-hub{background:radial-gradient(circle at 35% 30%,#344c5a,#07121b 72%);border:3px solid #aebbc2;box-shadow:0 0 0 3px #344754}
+@media(max-width:850px) and (orientation:portrait){
+ .sim-topbar{left:7px;right:7px;top:max(6px,env(safe-area-inset-top));gap:5px}
+ .sim-live>span{padding:7px 8px;font-size:10px}
+ .camera{top:52px;right:7px}
+ .hint{top:55px;left:7px;max-width:calc(100% - 205px);font-size:9px}
+ .drive-controls{left:5px;right:5px;bottom:max(8px,env(safe-area-inset-bottom));align-items:end}
+ .left-controls{padding:4px;background:linear-gradient(180deg,#07152255,#071522aa);gap:4px}
+ .quick-actions{gap:4px}.quick-actions button{width:29px;height:28px;font-size:13px}
+ .steering-wheel{width:clamp(88px,24vw,116px);height:clamp(88px,24vw,116px);border-width:8px}
+ .gear-chip{font-size:10px;padding:5px 8px}
+ .right-controls{gap:6px}.camera-quick{width:42px;height:31px;font-size:14px}
+ .pedal-stack{gap:4px}.pedal-stack button{width:34px;height:82px;border-radius:15px;font-size:8px}
+ .camera button{padding:6px 7px;font-size:8px}
+}
+@media(max-width:390px) and (orientation:portrait){
+ .sim-live>span{padding:6px 6px;font-size:9px}.sim-live .live-speed b{font-size:1.2em}
+ .exit-button{height:34px;padding:0 8px;font-size:10px}.settings-toggle{height:34px;width:34px}
+ .steering-wheel{width:88px;height:88px}.pedal-stack button{width:31px;height:74px}
+}
