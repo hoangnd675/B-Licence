@@ -42,3 +42,24 @@ main{height:100dvh;padding:0;gap:0;grid-template-columns:220px minmax(0,1fr) 260
  .exit-button{height:34px;padding:0 8px;font-size:10px}.settings-toggle{height:34px;width:34px}
  .steering-wheel{width:88px;height:88px}.pedal-stack button{width:31px;height:74px}
 }
+
+/* Always-visible mobile lesson selector and slide-up lesson chooser */
+.lesson-picker{display:none}
+.lesson-drawer{display:none}
+@media(max-width:850px){
+ .lesson-picker{display:block;position:absolute;z-index:8;top:102px;left:8px;max-width:calc(100vw - 16px);padding:9px 12px;border:1px solid #8ce9f0;border-radius:13px;background:#071b2be8;color:#fff;font-size:11px;font-weight:900;box-shadow:0 4px 14px #0006}
+ .lesson-drawer.open{display:block;position:absolute;z-index:30;left:8px;top:146px;width:min(300px,calc(100vw - 16px));max-height:58dvh;overflow:auto;padding:12px;border:1px solid #70cbd8;border-radius:17px;background:#081724f5;box-shadow:0 15px 45px #000b}
+ .drawer-head{display:flex;align-items:center;justify-content:space-between;color:#79e1ee;font-size:12px;margin-bottom:8px}
+ .drawer-head button{width:30px;height:30px;border:0;border-radius:50%;background:#263b4c;color:white;font-size:21px}
+ .mobile-lesson{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;margin:3px 0;padding:7px 9px;border:1px solid #ffffff15;border-radius:9px;background:#142536;color:#eaf3f8;text-align:left;font-size:12px}
+ .mobile-lesson b{color:#5dd6e6;min-width:22px}
+ .mobile-lesson.selected{background:#07536a;border-color:#44d6e8}
+ .mobile-lesson i{margin-left:auto;color:#7de8bc;font-size:8px;font-style:normal}
+ .camera{top:53px}
+ .hint{top:145px;max-width:calc(100% - 16px);font-size:9px;opacity:.88}
+}
+@media(max-width:850px) and (orientation:landscape){
+ .lesson-picker{top:51px;left:8px}
+ .lesson-drawer.open{top:90px;max-height:65vh}
+ .hint{top:90px}
+}
