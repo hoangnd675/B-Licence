@@ -1,8 +1,44 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><meta name="theme-color" content="#07111c"/><meta name="description" content="B-Licence - mô phỏng luyện thi sa hình hạng B"/><title>B-Licence | Driving Simulator</title></head><body><div id="app">
-<header class="app-header"><div class="brand"><span class="logo">B</span><div><b>B-LICENCE</b><small>MÔ PHỎNG SA HÌNH HẠNG B</small></div></div><div class="status"><span id="connection">● ĐANG KẾT NỐI</span><b id="speedHud">0 <small>KM/H</small></b><b id="rpmHud">800 RPM</b><b>ĐIỂM <span id="scoreHud">100</span></b></div></header>
-<main><aside class="lessons panel"><h2>11 BÀI THI</h2><div id="lessonList"></div></aside><section class="sim"><canvas id="world"></canvas>
-<div class="sim-topbar"><div class="sim-live"><span>🚘 <b id="timerHud">00:00</b></span><span class="live-speed"><b id="speedOverlay">0</b><small> KM/H</small></span><span>〽 <b id="rpmOverlay">800 RPM</b></span><span class="engine"><i></i> ENGINE</span></div><button class="exit-button" id="exitSim" type="button">× Thoát</button><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Cài đặt">⚙</button></div>
-<div class="camera"><button data-camera="cockpit">Trong xe</button><button class="active" data-camera="chase">Phía sau</button><button data-camera="top">Trên cao</button></div><div class="hint" id="hint">Chọn bài thi rồi nhấn Bắt đầu.</div><button class="lesson-picker" id="lessonPicker" type="button">☷ BÀI 1/11 · XUẤT PHÁT</button><section class="lesson-drawer" id="lessonDrawer"><div class="drawer-head"><b>11 BÀI THI SÁT HẠCH</b><button id="closeLessonDrawer" type="button">×</button></div><div id="mobileLessonList"></div></section>
-<div class="drive-controls"><div class="left-controls"><div class="quick-actions"><button type="button" id="signalLeft" aria-label="Xi nhan trái">◀</button><button type="button" id="hazard" aria-label="Cảnh báo">△</button><button type="button" id="signalRight" aria-label="Xi nhan phải">▶</button></div><div class="wheel-control"><div id="steeringWheel" class="steering-wheel" role="slider" aria-label="Vô lăng điều khiển" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0"><span class="wheel-grip"></span><span class="wheel-spoke"></span><span class="wheel-hub">B</span></div></div><button class="gear-chip" id="gearQuick" type="button">D⌃</button></div><div class="right-controls"><button id="cameraQuick" type="button" class="camera-quick">▣ <b>2</b></button><div class="pedal-stack"><button id="brake" class="brake-pedal" type="button">PHANH</button><button id="gas" class="gas-pedal" type="button"><span>⌃</span> GA</button></div></div></div></section>
-<aside class="settings panel" id="settingsPanel"><h2>CHỌN BÀI THI</h2><label>Bài sát hạch<select id="lessonSelect"></select></label><h2>CẤU HÌNH XE</h2><label>Loại hộp số<select id="vehicle"><option value="std">STD · Số tự động</option><option value="mt">MT · Số sàn</option></select></label><label>Số<select id="gear"><option value="D">D · Tiến</option><option value="R">R · Lùi</option><option value="N">N · Mo</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><div id="clutchBox" hidden><button id="clutch">GIỮ CÔN</button></div><h2 id="lessonTitle">Bài 1 · Xuất phát</h2><p id="lessonDescription">Khởi hành đúng quy trình.</p><div class="progress"><i id="progress"></i></div><div class="actions"><button class="primary" id="start">▶ Bắt đầu</button><button id="reset">↻ Đặt lại</button><button id="submit">Nộp bài</button></div><h2>KẾT QUẢ</h2><pre id="result">Chưa có lượt thi.</pre><small class="disclaimer">Bản mô phỏng luyện tập; quy tắc chấm điểm cần đối chiếu quy định sát hạch hiện hành.</small></aside></main><script type="module" src="/src/main.js"></script></div></body></html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="B-Licence 3D - Mô phỏng luyện thi sát hạch lái xe ô tô sa hình Việt Nam">
+<title>B-Licence 3D | Driving Simulator</title>
+</head>
+<body>
+<div id="app">
+  <canvas id="world" aria-label="Sân sát hạch lái xe 3D"></canvas>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">B</span><span><b>B-LICENCE <i>3D</i></b><small>VIETNAM DRIVING SIMULATOR</small></span></div>
+    <div class="metrics">
+      <div class="metric"><small>ĐIỂM</small><b id="score">100</b></div>
+      <div class="metric"><small>THỜI GIAN</small><b id="timer">18:00</b></div>
+      <div class="metric"><small>TỐC ĐỘ</small><b><span id="speed">0</span><em> KM/H</em></b></div>
+      <div class="metric"><small>VÒNG TUA</small><b id="rpm">850 RPM</b></div>
+      <div class="metric engine"><span class="dot"></span><b>ENGINE ON</b></div>
+    </div>
+    <div class="top-actions"><button id="pause">Ⅱ</button><button id="exit">THOÁT</button></div>
+  </header>
+  <div class="lesson-banner"><span id="lessonNo">BÀI 01 / 11</span><div><b id="lessonName">Xuất phát</b><small id="lessonHint">Bật xi-nhan trái và qua vạch xuất phát.</small></div><button id="help">?</button></div>
+  <aside class="left-panel">
+    <div class="signals"><button id="leftSignal" aria-label="Xi nhan trái">◀</button><button id="hazard" aria-label="Hazard">△</button><button id="rightSignal" aria-label="Xi nhan phải">▶</button></div>
+    <div class="wheel-area"><div id="wheel" class="wheel" role="slider" aria-label="Vô lăng"><span class="wheel-marker"></span><span class="wheel-spoke a"></span><span class="wheel-spoke b"></span><span class="wheel-spoke c"></span><span class="wheel-center">B</span></div><small>VÔ LĂNG <b id="steerValue">0°</b></small></div>
+    <div class="gears"><small>CẦN SỐ</small><button data-gear="P">P</button><button data-gear="R">R</button><button data-gear="N">N</button><button data-gear="D" class="chosen">D</button></div>
+  </aside>
+  <aside class="right-panel">
+    <div class="cameras"><small>CAMERA</small><button data-camera="1">▣ 1</button><button data-camera="2" class="chosen">▣ 2</button><button data-camera="3">▣ 3</button></div>
+    <button id="handbrake" class="handbrake">PHANH TAY <b>KÉO</b></button>
+    <div class="pedals"><button id="brake" class="pedal brake"><b>PHANH</b><small>GIỮ</small><span></span></button><button id="gas" class="pedal gas"><b>GA</b><small id="gasValue">0%</small><span></span></button></div>
+  </aside>
+  <footer class="bottom-bar"><div class="message"><span></span><b id="message">Sẵn sàng khởi động</b></div><div class="bottom-actions"><button id="lessonMenu">☷ BÀI THI</button><button id="checkpoint" class="confirm">XÁC NHẬN QUA BÀI　➜</button></div></footer>
+  <section id="lessonDrawer" class="drawer"><div class="drawer-head"><b>CHỌN BÀI THI</b><button id="closeDrawer">×</button></div><div id="lessonList"></div><button id="startExam" class="confirm">BẮT ĐẦU THI LIÊN HOÀN</button></section>
+  <section id="helpPanel" class="info-panel"><button class="close" data-close="helpPanel">×</button><small>HƯỚNG DẪN</small><h3 id="helpTitle"></h3><p id="helpText"></p><p class="tip">D để tiến · R để lùi · giữ phanh khi dừng · camera 1/2/3 để đổi góc nhìn.</p></section>
+  <section id="overlay" class="overlay"><div class="dialog"><span class="dialog-mark">B</span><small>B-LICENCE 3D</small><h1>Mô phỏng sát hạch lái xe</h1><p>Thực hành 11 bài thi sa hình trong môi trường 3D. Chọn chế độ để bắt đầu.</p><div class="dialog-actions"><button id="beginExam" class="confirm">THI THỬ 11 BÀI</button><button id="practiceMode">LUYỆN TẬP TỪNG BÀI</button></div><small class="disclaimer">Mô phỏng phục vụ học tập, không thay thế phần mềm sát hạch được chứng nhận.</small></div></section>
+  <section id="pauseOverlay" class="overlay hidden"><div class="dialog"><small>B-LICENCE 3D</small><h2 id="pauseTitle">Tạm dừng mô phỏng</h2><p id="pauseText">Bạn có thể tiếp tục hoặc quay lại màn hình chính.</p><div class="result-score"><b id="finalScore">100</b><small>ĐIỂM HIỆN TẠI</small></div><div class="dialog-actions"><button id="home">MÀN HÌNH CHÍNH</button><button id="resume" class="confirm">TIẾP TỤC</button></div></div></section>
+  <section id="emergency" class="overlay hidden"><div class="dialog emergency"><b>⚠ TÍN HIỆU ƯU TIÊN</b><h2>DỪNG XE & BẬT HAZARD</h2><strong id="emergencyCount">3</strong><small>Giữ xe đứng yên trong 3 giây</small></div></section>
+</div>
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>
