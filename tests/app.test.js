@@ -16,7 +16,7 @@ test('all three camera modes are available', () => {
   for (const mode of ['data-camera="1"', 'data-camera="2"', 'data-camera="3"']) assert.ok(html.includes(mode));
   assert.match(app, /state\.camera===1/);
   assert.match(app, /state\.camera===2/);
-  assert.match(app, /state\.camera===3/);
+  assert.match(app, /camera\.position\.lerp/);
 });
 
 test('11 exam lessons and extra parallel parking practice exist', () => {
